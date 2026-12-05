@@ -1,0 +1,86 @@
+PENTOLA, versione 1.0 (tappa 1)
+Scrivi cosa hai in frigo e scopri cosa cucinare. Ricette equilibrate e golose,
+con calorie e nutrienti. Funziona anche senza internet.
+
+COSA C'È NELLA CARTELLA
+  index.html             la pagina principale
+  style.css              l'aspetto
+  data.js                le ricette e gli ingredienti
+  engine.js              il calcolo (abbinamento al frigo, esclusioni, etichette)
+  ui.js, info.js,        le schermate e i testi dei pulsanti "i"
+  app.js, screens.js
+  manifest.webmanifest   i dati per installarla (nome, icone, colori)
+  sw.js                  la parte che la fa funzionare senza internet
+  icons/                 le icone
+  fonts/                 i caratteri usati (licenze incluse)
+
+1. PROVARLA SUBITO SUL COMPUTER
+  Fai doppio clic su index.html. Si apre nel browser e funziona.
+  Da file locale non si può installare e non parte l'uso offline: per
+  quello serve pubblicarla (punto 2).
+
+2. PUBBLICARLA SU GITHUB (gratis, come hai fatto per Sorso)
+  a) Vai su github.com e accedi.
+  b) In alto a destra premi il + e scegli "New repository".
+  c) In "Repository name" scrivi: pentola
+     Lascia selezionato "Public". Premi "Create repository".
+  d) Nella pagina che compare, nel riquadro "Quick setup", premi il link
+     "uploading an existing file".
+  e) Decomprimi lo zip. Apri la cartella Pentola_Sito, premi Ctrl+A per
+     selezionare tutto quello che contiene e trascinalo nella pagina di GitHub.
+     Trascina il CONTENUTO della cartella, non la cartella stessa:
+     index.html deve stare subito dentro il repository.
+     Le cartelle icons e fonts vanno trascinate insieme agli altri file.
+  f) Aspetta che finiscano tutti i caricamenti, poi premi in fondo
+     "Commit changes".
+  g) Nel repository premi "Settings", poi "Pages" nel menu a sinistra.
+     In "Source" scegli "Deploy from a branch". In "Branch" scegli "main"
+     e la cartella "/ (root)". Premi "Save".
+  h) Dopo 1 o 2 minuti l'indirizzo è attivo:
+     https://pietro-dev-hub.github.io/pentola/
+
+3. INSTALLARLA SUL TELEFONO O SUL PC
+  Android (Chrome): apri l'indirizzo, premi i tre puntini in alto a destra,
+    poi "Installa app".
+  iPhone: apri l'indirizzo con Safari (non con Chrome). Premi il tasto
+    Condividi, poi "Aggiungi alla schermata Home".
+    Installa PRIMA di impostare allergie e preferenze. L'app installata e
+    Safari hanno dati separati. Se non la installi, Safari cancella i dati
+    del sito dopo 7 giorni senza aprirlo.
+  PC (Chrome o Edge): nella barra dell'indirizzo compare l'icona Installa.
+
+4. COME SI USA
+  Alla prima apertura rispondi a poche domande: persone, allergie, dieta,
+  cosa non vuoi mangiare, dispensa. Puoi saltare tutto e cambiare dopo in
+  Impostazioni (icona con i cursori, in alto a destra nella home).
+  Poi: scegli il pasto, scegli "Cosa ho in frigo", scrivi gli ingredienti,
+  tocca la stella su quelli da usare presto, premi "Cerca ricette".
+  Ogni schermata ha il pulsante "i" con le regole spiegate.
+
+5. I TUOI DATI
+  Restano solo sul dispositivo. Non c'è nessun account e nessun server.
+  Per cambiare telefono o fare una copia di sicurezza:
+  Impostazioni, poi "Esporta backup". Sul nuovo dispositivo:
+  Impostazioni, poi "Importa backup".
+
+6. AGGIORNARE L'APP IN FUTURO
+  Sostituisci i file nel repository (Add file, poi Upload files).
+  Apri sw.js e cambia 'pentola-v1' in 'pentola-v2' (poi v3 e così via).
+  Chi usa l'app vede la versione nuova alla seconda apertura.
+
+COSA DEVI SAPERE SUI VALORI
+  Calorie e nutrienti sono stime calcolate da valori medi degli alimenti
+  stimati dall'autore dell'app (Claude), non presi da una tabella ufficiale. Servono a
+  confrontare le ricette. L'etichetta Equilibrata o Golosa segue soglie
+  scritte nel pulsante "i" della schermata dei risultati.
+  L'app non è un dispositivo medico. Con allergie gravi leggi sempre le
+  etichette dei prodotti: l'app non può sapere se contengono tracce.
+
+COSA NON FA ANCORA (versione 1)
+  "Dammi idee" è visibile ma disattivato: arriva con la tappa 2, insieme a
+  lista della spesa, costi indicativi, calorie, menu del giorno e della
+  settimana e stagionalità.
+  Tappa 3: ricette preferite con note, modifica delle ricette, ricette tue,
+  condivisione.
+  Tappa 4: occasioni (Natale, Capodanno, Pasqua, compleanni, cene tra
+  amici) con ospiti ed esigenze diverse.

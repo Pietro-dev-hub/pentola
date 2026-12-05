@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="it" data-scheme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pentola</title>
+<meta name="description" content="Scrivi cosa hai in frigo e scopri cosa cucinare. Ricette equilibrate e golose, con calorie e nutrienti. Funziona offline.">
+<meta name="theme-color" content="#F2F5FB">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pentola">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script>
+/* Imposta il tema prima del primo disegno, per evitare il lampo bianco. */
+try {
+  var s0 = JSON.parse(localStorage.getItem('pentola.v1') || '{}');
+  var th0 = (s0.settings && s0.settings.tema) || 'auto';
+  var dk0 = th0 === 'dark' || (th0 === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.dataset.scheme = dk0 ? 'dark' : 'light';
+} catch (e) {}
+</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app"></div>
+<noscript><p style="padding:24px;font-family:sans-serif">Pentola ha bisogno di JavaScript per funzionare. Attivalo nel browser e ricarica la pagina.</p></noscript>
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="ui.js"></script>
+<script src="info.js"></script>
+<script src="app.js"></script>
+<script src="screens.js"></script>
+</body>
+</html>
