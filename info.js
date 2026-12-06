@@ -16,7 +16,8 @@
     var T = {};
 
     T.home = { titolo: 'Come funziona', blocchi: [
-      { p: ['Scegli il pasto: colazione, pranzo o cena. Ogni pasto ha le sue ricette.', 'Poi scegli da dove partire. In questa versione parti da quello che hai in frigo.'] },
+      { p: ['Scegli il pasto: colazione, pranzo o cena. Ogni pasto ha le sue ricette.', 'Poi scegli da dove partire: da quello che hai in frigo, oppure da idee di stagione con il costo.'] },
+      { h: 'Menu e spesa', p: ['Sotto i pasti trovi Il mio menu e La spesa. Nel menu metti i piatti del giorno o della settimana. La lista della spesa si prepara da sola dal menu, divisa per reparto, con il costo stimato.'] },
       { h: 'Il tuo profilo', p: ['Allergie, dieta e ingredienti che escludi si impostano in Impostazioni (icona con i cursori, in alto). Valgono per tutte le ricette. Nella riga Profilo vedi cosa è attivo.'] },
       { h: 'Cosa trovi', p: [nRec + ' ricette e ' + nIng + ' ingredienti, tutti in italiano. Tutto resta sul tuo dispositivo: non serve un account e, dopo la prima apertura, funziona anche senza internet.'] },
       AVVISO
@@ -24,7 +25,47 @@
 
     T.strada = { titolo: 'Da dove parti?', blocchi: [
       { h: 'Cosa ho in frigo', p: ['Scrivi gli ingredienti che hai. Ti mostro le ricette che puoi fare subito e quelle a cui mancano da 1 a 3 ingredienti.'] },
-      { h: 'Dammi idee', p: ['Non è ancora disponibile. Arriva nella prossima versione, con lista della spesa, costo indicativo e calorie.'] }
+      { h: 'Dammi idee', p: ['Ti propongo piatti per il pasto che hai scelto, di stagione e variati, con costo e calorie a porzione. Se vuoi, tengo conto anche di quello che hai in frigo. Da ogni idea puoi aggiungere il piatto al menu: la lista della spesa si prepara da sola.'] }
+    ] };
+
+    T.idee = { titolo: 'Dammi idee', blocchi: [
+      { h: 'Come scelgo le idee', ul: [
+        'Le ricette escluse dal tuo profilo (allergie, dieta, ingredienti) non compaiono mai.',
+        'Di base vedi ricette Equilibrate. Attiva «Mostra anche le ricette golose» per vedere le altre.',
+        'Vengono prima i piatti con ingredienti di stagione e quelli con meno ingredienti fuori stagione.',
+        'Se attivi «Tieni conto di quello che ho in frigo», vengono prima i piatti che puoi fare con i tuoi ingredienti. Quelli con la stella contano di più.',
+        'Le idee sono variate: non ti mostro solo piatti dello stesso tipo.'
+      ] },
+      { h: 'Costo e spesa', p: ['Il costo a porzione è calcolato sulle quantità usate, con prezzi medi italiani indicativi. «Da comprare» indica quanti ingredienti ti mancano e quanto spenderesti comprando le confezioni intere, senza contare frigo e dispensa.'] },
+      { h: 'Stagione', p: ['La stagionalità è indicativa e riguarda frutta e verdura fresche in Italia. Fuori stagione si trovano lo stesso, ma costano di più e hanno meno sapore.'] },
+      { h: 'Altre idee e Rimescola', p: ['«Mostra altre idee» allunga l\'elenco. «Rimescola» ne propone un\'altra serie.'] },
+      { h: 'Filtri', ul: ['Tempo, calorie massime e costo massimo a porzione.', 'Vegetariano, Vegano, Senza glutine, Senza lattosio valgono per questa ricerca e si sommano alle tue impostazioni.'] },
+      AVVISO
+    ] };
+
+    T.menu = { titolo: 'Il mio menu', blocchi: [
+      { h: 'Giorno o settimana', p: ['Scegli se vuoi un menu per un giorno o per sette. Premi «Crea un menu» e Pentola sceglie i piatti. Puoi cambiare un piatto con «Cambia», toglierlo, o aggiungerne altri a mano.'] },
+      { h: 'Come costruisco il menu', p: ['Nella settimana alterno le fonti di proteine, ispirandomi alle frequenze indicate dalle linee guida italiane (LARN): 3 piatti con legumi, 3 con pesce, 2 con carne bianca, 2 con uova, 2 con formaggi, 2 a base di cereali e verdure. Non propongo carne rossa né salumi come piatto principale. Se escludi qualcosa, le quote passano a legumi e verdure.',
+        'Al pranzo e alla cena i piatti sono equilibrati e abbastanza sostanziosi. Con i secondi, e con i primi che hanno poca verdura, aggiungo un contorno. La colazione cambia ogni giorno. Preferisco ingredienti di stagione e non ripeto lo stesso piatto.'] },
+      { h: 'Persone', p: ['Il numero di persone vale per tutti i piatti del menu. Le quantità e la spesa si adattano.'] },
+      { h: 'Totali', p: ['Sotto ogni giorno trovi le calorie e il costo di una porzione di ogni piatto, sommati. Pane, frutta, spuntini e bevande non sono inclusi, quindi la giornata intera è più ricca. Non sono un obiettivo da raggiungere: servono a confrontare un giorno con l\'altro. In alto vedi il costo dei piatti (quantità usate) e la spesa da fare (confezioni intere, senza quello che hai in frigo e in dispensa).'] },
+      { h: 'Il frigo conta', p: ['Gli ingredienti che hai inserito nel frigo non vengono messi nella lista della spesa.'] },
+      AVVISO
+    ] };
+
+    T.spesa = { titolo: 'La spesa', blocchi: [
+      { h: 'Da dove viene la lista', p: ['Somma gli ingredienti di tutti i piatti del menu. Toglie quello che hai in frigo e gli ingredienti della dispensa, e li divide per reparto del supermercato.'] },
+      { h: 'Quanto compri e quanto costa', ul: [
+        'Frutta, verdura, carne e pesce si comprano a peso o a pezzi: arrotondo ai 100 g, o al pezzo intero (una zucchina, una cipolla).',
+        'Formaggi a taglio e simili si arrotondano ai 50 g.',
+        'Tutto il resto si compra a confezione intera: se ti servono 320 g di pasta, la lista dice una confezione da 500 g.',
+        'Sotto ogni ingrediente vedi quanto ti serve e quanto ti avanza.'
+      ] },
+      { h: 'Prezzi', p: ['Sono medie italiane indicative scelte da me. Tocca il prezzo di un ingrediente per scrivere il tuo. In Impostazioni, sezione Prezzi, scegli anche dove fai la spesa: discount, supermercato o negozio di quartiere.'] },
+      { h: 'Spunte', p: ['Spunta quello che hai preso. «Ancora da prendere» si aggiorna. Le spunte restano salvate sul dispositivo.'] },
+      { h: 'Condividi', p: ['Manda la lista come testo, per esempio su WhatsApp. Se il telefono non lo permette, la copio e la incolli dove vuoi.'] },
+      { h: 'Frigo e dispensa', p: ['«Hai già in frigo» elenca gli ingredienti che non compri: controlla che bastino. «Dalla tua dispensa» elenca quelli che dai per scontati, come olio e sale.'] },
+      AVVISO
     ] };
 
     T.frigo = { titolo: 'Cosa hai in frigo', blocchi: [
@@ -71,6 +112,9 @@
 
     T.ricetta = { titolo: 'Come leggere la ricetta', blocchi: [
       { h: 'Porzioni', p: ['Cambia il numero di porzioni e le quantità si adattano. I valori nutrizionali restano riferiti a una porzione.'] },
+      { h: 'Costo stimato', p: ['Somma il costo delle quantità che usi, con prezzi medi italiani indicativi, e lo divide per le porzioni. «Da comprare» è la spesa per gli ingredienti che ti mancano, a confezione intera o a peso. Puoi cambiare i prezzi in Impostazioni.'] },
+      { h: 'Stagione', p: ['Per frutta e verdura fresche segno se sono di stagione in Italia nel mese in cui apri l\'app. È un\'indicazione di massima.'] },
+      { h: 'Al menu', p: ['Il pulsante Al menu aggiunge il piatto, con le porzioni che hai scelto, al giorno e al pasto che indichi. Poi lo ritrovi nella lista della spesa.'] },
       { h: 'Valori nutrizionali', p: ['Sono stime: sommo gli ingredienti della ricetta, usando valori medi per 100 g. Possono differire dal prodotto che usi e da come cucini. Se un piatto salato non indica il sale, calcolo ' + S_autoSale() + ' g di sale a porzione. Gli ingredienti facoltativi non sono inclusi nei valori.'] },
       { h: 'Stato degli ingredienti', ul: [
         'In frigo: lo hai tra gli ingredienti inseriti.',
@@ -104,10 +148,11 @@
       { h: 'Intolleranza al lattosio', p: ['Esclude latte, panna, yogurt e formaggi freschi, e accetta i prodotti senza lattosio. I formaggi stagionati (parmigiano, grana, pecorino) e il burro ne contengono pochissimo: se la tua intolleranza lo permette, lascia attiva la voce che li consente. Se non sei sicuro, chiedi al tuo medico.'] },
       { h: 'Categorie e ingredienti', p: ['Puoi escludere intere categorie (per esempio funghi, pomodoro, pesce) e singoli ingredienti che non ti piacciono.'] },
       { h: 'Dispensa', p: ['Sono gli ingredienti che hai sempre in casa e che non servono nel frigo. Di base: sale, pepe, acqua, olio extravergine, aceto di vino.'] },
-      { h: 'Backup', p: ['Esporta crea un file con impostazioni e frigo. Importa lo rimette su un altro dispositivo. I dati non vanno su nessun server.'] },
+      { h: 'Prezzi', p: ['Scegli dove fai la spesa: i prezzi si abbassano del 15% per il discount e salgono del 25% per un negozio di quartiere o bio. Poi puoi scrivere il prezzo vero di ogni ingrediente: quello vale sempre. I prezzi di base sono medie italiane indicative scelte da me.'] },
+      { h: 'Backup', p: ['Esporta crea un file con impostazioni, frigo, menu e prezzi. Importa lo rimette su un altro dispositivo. I dati non vanno su nessun server.'] },
       { h: 'Cancella tutto', p: ['Riporta l\'app come appena installata. Non si può annullare: se ti serve, esporta prima un backup.'] },
       AVVISO,
-      { h: 'Sui valori', p: ['I valori nutrizionali sono stime fatte a partire da valori medi tipici degli alimenti. I prezzi, quando arriveranno, saranno indicativi e modificabili.'] }
+      { h: 'Sui valori', p: ['I valori nutrizionali sono stime fatte a partire da valori medi tipici degli alimenti. I prezzi sono medie indicative e li puoi modificare.'] }
     ] };
 
     T.ob1 = { titolo: 'Benvenuto', blocchi: [

@@ -15,7 +15,7 @@
   /* =================== RICETTA =================== */
   C.routes.ricetta = function (r) {
     var rc = D.recById[r.a], p = C.PASTI[r.q.p] ? r.q.p : null;
-    var back = p ? '#/risultati/' + p : '#/';
+    var back = r.q.src === 'menu' ? '#/menu' : (r.q.src === 'idee' && p ? '#/idee/' + p : (p ? '#/risultati/' + p : '#/'));
     if (!rc) {
       C.show(C.screen({ key: 'ricetta', title: 'Ricetta', back: back, body: h('div.empty', h('h2', 'Ricetta non trovata'), h('button.btn.pri', { type: 'button', onclick: function () { C.go('#/', true); } }, 'Torna alla home')) }));
       return;
@@ -35,7 +35,19 @@
     var ingBox = h('div'), nOut = h('output', { 'aria-live': 'polite' }), ingTitle = h('h2');
     var minus = h('button', { type: 'button', 'aria-label': 'Meno porzioni', 'data-act': 'meno', onclick: function () { setN(n - 1); } }, ico('minus'));
     var plus = h('button', { type: 'button', 'aria-label': 'Più porzioni', 'data-act': 'piu', onclick: function () { setN(n + 1); } }, ico('plus'));
-    function setN(v) { n = clamp(v, 1, 12); drawIng(); }
+    function setN(v) { n = clamp(v, 1, 12); drawIng(); drawCost(); }
+    var costBox = h('div.box', { 'data-costbox': '' });
+    function nm(ids) { return ids.map(function (i) { return C.name(i).toLowerCase(); }).join(', '); }
+    function drawCost() {
+      var ctx = C.ctx(), tot = E.costOf(E.scaleUsed(ev.used, rc.porz, n), ctx);
+      var sp = E.shopping([{ rid: rc.id, n: n }], C.effSettings(), C.fridgeObj(), ctx), seas = E.seasonOf(ev.used, C.month());
+      costBox.replaceChildren.apply(costBox, [h('h2', 'Costo stimato'),
+        h('div.costline', h('b.big', { 'data-cost': '' }, C.eur(tot)), h('span', ' per ' + n + (n === 1 ? ' porzione' : ' porzioni') + ', ' + C.eur(tot / n) + ' a porzione')),
+        h('p.small.muted', { style: 'margin:6px 0 0' }, 'Calcolato sulle quantità che usi, con prezzi medi indicativi. Puoi cambiarli in Impostazioni.'),
+        sp.lines.length ? h('p.small', { style: 'margin:8px 0 0' }, ico('cart'), ' Da comprare: ', h('b', C.eur(sp.total)), ' (' + sp.lines.length + (sp.lines.length === 1 ? ' ingrediente' : ' ingredienti') + ', confezioni intere)') : null,
+        seas['in'].length ? h('p.small', { style: 'margin:8px 0 0' }, ico('leaf'), ' Di stagione: ' + nm(seas['in']) + '.') : null,
+        seas.out.length ? h('p.small', { style: 'margin:8px 0 0' }, ico('warn'), ' Fuori stagione: ' + nm(seas.out) + '. Costano di più e hanno meno sapore.') : null].filter(Boolean));
+    }
 
     function subNote(it) {
       if (!it.from) return null;
@@ -99,15 +111,17 @@
       h('div.rhead', h('h2', { style: 'font-size:1.9rem' }, rc.nome), meta),
       labelBox,
       h('div.note', ico('warn'), h('span', alList.length ? h('span', h('b', 'Contiene: '), alList.join(', '), '. ') : 'Nessuno dei 14 allergeni principali tra gli ingredienti. ', 'Controlla sempre le etichette dei prodotti confezionati.')),
+      costBox,
       h('div.box', h('div', { style: 'display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap' }, h('h2', 'Porzioni'), h('div.stepper', minus, nOut, plus))),
       h('div.box', ingTitle,
         miss.length ? h('p.small', { style: 'margin:8px 0 0' }, ico('cart'), ' Da comprare: ', h('b', miss.join(', '))) : null, ingBox,
         h('p.small.muted', { style: 'margin:8px 0 0' }, 'Gli ingredienti facoltativi non sono inclusi nei valori nutrizionali.')),
       h('div.box', h('h2', 'Valori per una porzione'), nutri, h('p.small.muted', { style: 'margin:10px 0 0' }, 'Sono stime, non un consiglio medico.')),
       h('div.box', h('h2', { style: 'margin-bottom:6px' }, 'Preparazione'), steps));
-    drawIng();
+    drawIng(); drawCost();
     C.show(C.screen({ key: 'ricetta', title: 'Ricetta', back: back, body: body,
-      foot: h('button.btn.pri', { type: 'button', 'data-act': 'cucina', onclick: goCook }, ico('pot'), 'Inizia a cucinare') }), { foot: true });
+      foot: [h('button.btn.sec', { type: 'button', 'data-act': 'al-menu', onclick: function () { C.addSheet(rc.id, n, p, null); } }, ico('calendar'), 'Al menu'),
+        h('button.btn.pri', { type: 'button', 'data-act': 'cucina', onclick: goCook }, ico('pot'), 'Inizia a cucinare')] }), { foot: true });
   };
 
   /* =================== CUCINA =================== */
@@ -291,7 +305,7 @@
   /* backup */
   function ymd() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   function exportBackup() {
-    var data = JSON.stringify({ app: 'pentola', versione: 1, esportato: new Date().toISOString(), dati: C.state }, null, 1);
+    var data = JSON.stringify({ app: 'pentola', versione: 2, esportato: new Date().toISOString(), dati: C.state }, null, 1);
     var url = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
     var a = h('a', { href: url, download: 'pentola-backup-' + ymd() + '.json' });
     document.body.appendChild(a); a.click(); a.remove();
@@ -305,7 +319,7 @@
       var o; try { o = JSON.parse(rd.result); } catch (e) { P.toast('Il file non è un backup di Pentola.'); return; }
       if (!o || o.app !== 'pentola' || !o.dati) { P.toast('Il file non è un backup di Pentola.'); return; }
       var st = C.sanitize(o.dati); st.settings.onboarded = true;
-      P.confirm({ title: 'Importare il backup?', text: 'Sostituisce le impostazioni e il frigo che hai ora. Backup del ' + (o.esportato ? String(o.esportato).slice(0, 10) : 'giorno sconosciuto') + '.', ok: 'Importa' }).then(function (ok) {
+      P.confirm({ title: 'Importare il backup?', text: 'Sostituisce impostazioni, frigo, menu e prezzi che hai ora. Backup del ' + (o.esportato ? String(o.esportato).slice(0, 10) : 'giorno sconosciuto') + '.', ok: 'Importa' }).then(function (ok) {
         if (!ok) return;
         C.setState(st); C.applyTheme(); P.toast('Backup importato.'); C.render();
       });
@@ -320,7 +334,7 @@
         h('button.btn.sec.block', { type: 'button', 'data-act': 'importa', onclick: function () { fileInp.click(); } }, ico('upload'), 'Importa backup'),
         h('button.btn.sec.block', { type: 'button', onclick: function () { C.go('#/benvenuto/1'); } }, 'Rivedi la presentazione iniziale'),
         h('button.btn.danger.block', { type: 'button', 'data-act': 'cancella', onclick: function () {
-          P.confirm({ title: 'Cancellare tutto?', text: 'Elimino impostazioni, frigo e filtri. Non si può annullare. Se ti serve, esporta prima un backup.', ok: 'Cancella tutto', danger: true }).then(function (ok) {
+          P.confirm({ title: 'Cancellare tutto?', text: 'Elimino impostazioni, frigo, filtri, menu e prezzi. Non si può annullare. Se ti serve, esporta prima un backup.', ok: 'Cancella tutto', danger: true }).then(function (ok) {
             if (!ok) return; C.reset(); C.applyTheme(); C.go('#/benvenuto/1', true);
           });
         } }, ico('trash'), 'Cancella tutto')), fileInp], 'sec-backup');
@@ -332,7 +346,7 @@
   }
 
   C.routes.impostazioni = function () {
-    var body = h('div.stack', secPersone(), secAllergie(), secDieta(), secEsclusioni(), secDispensa(), secTema(), secBackup(), secInfo());
+    var body = h('div.stack', secPersone(), secAllergie(), secDieta(), secEsclusioni(), secDispensa(), C.secPrezzi(), secTema(), secBackup(), secInfo());
     C.show(C.screen({ key: 'impostazioni', title: 'Impostazioni', back: '#/', body: body }));
   };
 

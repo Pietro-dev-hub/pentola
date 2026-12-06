@@ -1,6 +1,6 @@
 /* Pentola: service worker. Salva i file in cache per usare l'app senza rete.
    Per pubblicare una nuova versione cambia il numero qui sotto. */
-const CACHE = 'pentola-v2';
+const CACHE = 'pentola-v3';
 const FILES = [
   './',
   'index.html',
@@ -10,6 +10,7 @@ const FILES = [
   'ui.js',
   'info.js',
   'app.js',
+  'spesa.js',
   'screens.js',
   'manifest.webmanifest',
   'fonts/familjen-grotesk.woff2',

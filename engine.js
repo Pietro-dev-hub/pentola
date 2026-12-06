@@ -29,10 +29,10 @@
 
   /* ---------- caricamento dati ---------- */
   E.load = function (data) {
-    D = { raw: data, ing: {}, ingList: [], rec: [], recById: {}, flex: data.flex, staples: data.staples, equiv: {}, keys: [], tagIndex: {} };
+    D = { raw: data, reparti: data.reparti || [], ing: {}, ingList: [], rec: [], recById: {}, flex: data.flex, staples: data.staples, equiv: {}, keys: [], tagIndex: {} };
     data.ing.forEach(function (a) {
       var o = { id: a[0], nome: a[1], sin: a[2], gruppo: a[3], kcal: a[4], P: a[5], C: a[6], Z: a[7], G: a[8], S: a[9], F: a[10], Sa: a[11],
-        prezzo: a[12], conf: a[13], pezzo: a[14], allerg: a[15], flags: a[16], tags: a[17] };
+        prezzo: a[12], conf: a[13], pezzo: a[14], allerg: a[15], flags: a[16], tags: a[17], rep: a[18] || 'd', vend: a[19] || 'c', ssn: a[20] == null ? 4095 : a[20] };
       o.fl = {}; o.flags.forEach(function (f) { o.fl[f] = 1; });
       o.al = {}; o.allerg.forEach(function (f) { o.al[f] = 1; });
       D.ing[o.id] = o; D.ingList.push(o);
@@ -291,6 +291,267 @@
   /* ---------- quantita' per un numero di porzioni diverso ---------- */
   E.scaleUsed = function (used, from, to) {
     var f = to / from; return used.map(function (u) { return { id: u.id, g: u.g * f, opt: u.opt, from: u.from, froms: u.froms }; });
+  };
+
+
+  /* =====================================================================
+     TAPPA 2: prezzi, costi, lista della spesa, stagioni, idee e menu
+     ===================================================================== */
+  E.MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+  E.LIVELLI = { discount: 0.85, standard: 1, alto: 1.25 };
+  E.PASTI_MENU = ['C', 'P', 'D'];
+
+  /* Contesto dei prezzi: prezzi scritti dall'utente (euro al kg o al litro) e livello generale. */
+  E.ctx = function (prezzi, livello) { return { prezzi: prezzi || {}, mult: E.LIVELLI[livello] || 1 }; };
+  E.price = function (id, ctx) {
+    var p = ctx && ctx.prezzi && ctx.prezzi[id];
+    if (p > 0) return p;
+    return D.ing[id].prezzo * ((ctx && ctx.mult) || 1);
+  };
+  /* Costo delle quantita' usate (non della confezione intera). Gli ingredienti facoltativi e l'acqua non contano. */
+  E.costOf = function (items, ctx) {
+    var t = 0;
+    items.forEach(function (it) { if (it.opt || it.id === 'acqua') return; t += it.g / 1000 * E.price(it.id, ctx); });
+    return t;
+  };
+
+  /* ---------- stagioni ---------- */
+  E.isSeasonal = function (ing) { return ing.ssn !== 4095; };
+  E.inSeason = function (ing, month) { return !E.isSeasonal(ing) || ((ing.ssn >> (month - 1)) & 1) === 1; };
+  /* Intervalli di mesi [da, a] (1-12) in cui il prodotto c'e'. */
+  E.seasonRanges = function (mask) {
+    var out = [], m, start;
+    if (mask === 4095) return out;
+    for (m = 1; m <= 12; m++) {
+      var on = (mask >> (m - 1)) & 1, prev = (mask >> ((m + 10) % 12)) & 1;
+      if (on && !prev) {
+        start = m; var e = m;
+        while (((mask >> (e % 12)) & 1) && (e % 12 + 1) !== start) e = e % 12 + 1;
+        out.push([start, e]);
+      }
+    }
+    return out;
+  };
+  E.seasonText = function (ing) {
+    var r = E.seasonRanges(ing.ssn);
+    if (!r.length) return 'tutto l\'anno';
+    return r.map(function (x) { return x[0] === x[1] ? 'a ' + E.MESI[x[0] - 1] : 'da ' + E.MESI[x[0] - 1] + ' a ' + E.MESI[x[1] - 1]; }).join(' e ');
+  };
+  /* Quali ingredienti della ricetta sono di stagione adesso e quali no (solo i prodotti freschi che hanno una stagione). */
+  E.seasonOf = function (items, month) {
+    var inn = [], out = [];
+    items.forEach(function (it) {
+      if (it.opt) return;
+      var ing = D.ing[it.id]; if (!E.isSeasonal(ing)) return;
+      if (E.inSeason(ing, month)) { if (inn.indexOf(it.id) < 0) inn.push(it.id); } else if (out.indexOf(it.id) < 0) out.push(it.id);
+    });
+    return { 'in': inn, out: out };
+  };
+
+  /* ---------- cosa comprare davvero ---------- */
+  /* Dato quanto serve di un ingrediente, calcola cosa si compra (confezioni, pezzi o grammi a peso) e quanto costa. */
+  E.buyPlan = function (id, needG, ctx) {
+    var ing = D.ing[id], price = E.price(id, ctx), buyG, packs = null, units = null;
+    var q = Math.max(needG, 0.001);
+    if (ing.vend === 'c') {
+      packs = Math.max(1, Math.ceil(q / ing.conf - 1e-6)); buyG = packs * ing.conf;
+    } else if (ing.pezzo >= 60 && ing.pezzo <= 400) {
+      units = Math.max(1, Math.ceil(q / ing.pezzo - 1e-6)); buyG = units * ing.pezzo;
+    } else {
+      var step = ing.vend === 't' ? 50 : 100;
+      buyG = Math.max(step, Math.ceil(q / step - 1e-6) * step);
+    }
+    return { id: id, needG: needG, buyG: buyG, packs: packs, units: units, cost: buyG / 1000 * price, leftG: Math.max(0, buyG - needG), vend: ing.vend };
+  };
+
+  /* Lista della spesa per un elenco di piatti: entries = [{rid, n}] (n = porzioni).
+     Tiene conto di frigo, dispensa, sostituzioni per esclusioni. Gli ingredienti che hai gia' in frigo non si comprano. */
+  E.shopping = function (entries, settings, fridge, ctx, settingsFor) {
+    var need = {}, have = {}, stap = {}, hidden = [], porz = 0, recCost = 0, ok = 0;
+    entries.forEach(function (en) {
+      var r = D.recById[en.rid]; if (!r) return;
+      var s = settingsFor ? settingsFor(en) : settings;
+      var staples = E.stapleSet(s.dispensa), ev = E.evaluate(r, E.userFrom(s), fridge, staples);
+      if (ev.hidden) { hidden.push(en.rid); return; }
+      var used = E.scaleUsed(ev.used, r.porz, en.n);
+      ok++; porz += en.n; recCost += E.costOf(used, ctx);
+      used.forEach(function (it) {
+        if (it.opt || it.id === 'acqua') return;
+        var bag = staples[it.id] ? stap : (ev.have.indexOf(it.id) >= 0 ? have : need);
+        bag[it.id] = (bag[it.id] || 0) + it.g;
+      });
+    });
+    var order = {}; D.reparti.forEach(function (x, i) { order[x[0]] = i; });
+    var lines = Object.keys(need).map(function (id) { return { id: id, needG: need[id], plan: E.buyPlan(id, need[id], ctx), rep: D.ing[id].rep }; });
+    lines.sort(function (a, b) { return (order[a.rep] - order[b.rep]) || D.ing[a.id].nome.localeCompare(D.ing[b.id].nome, 'it'); });
+    var total = 0; lines.forEach(function (l) { total += l.plan.cost; });
+    var list = function (o) { return Object.keys(o).map(function (id) { return { id: id, needG: o[id] }; }).sort(function (a, b) { return D.ing[a.id].nome.localeCompare(D.ing[b.id].nome, 'it'); }); };
+    return { lines: lines, have: list(have), staples: list(stap), hidden: hidden, total: total, recipeCost: recCost, portions: porz, recipes: ok };
+  };
+
+  /* ---------- generatore casuale con seme (stesso seme, stesso risultato) ---------- */
+  E.rng = function (seed) {
+    var a = (seed | 0) || 1;
+    return function () {
+      a = (a + 0x6D2B79F5) | 0; var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  };
+
+  /* ---------- tipo di proteina principale di una ricetta (serve per variare il menu) ---------- */
+  var BIANCHE = { 'pollo-petto': 1, 'pollo-cosce': 1, 'pollo-macinato': 1, 'tacchino-fesa': 1, 'tacchino-macinato': 1, 'coniglio': 1, 'faraona': 1 };
+  var clsCache = {};
+  /* Restituisce legumi, pesce, bianca, rossa, salumi, uova, formaggi oppure veg (piatto a base di cereali e verdure). */
+  E.protClass = function (r) {
+    if (clsCache[r.id]) return clsCache[r.id];
+    var g = { legumi: 0, pesce: 0, bianca: 0, rossa: 0, salumi: 0, uova: 0, formaggi: 0 }, tot = 0;
+    r.items.forEach(function (it) {
+      if (it.opt) return;
+      var ing = D.ing[it.id], p = ing.P * it.g / 100, k = null;
+      if (ing.gruppo === 'legumi' || ing.gruppo === 'vegetali') k = 'legumi';
+      else if (ing.gruppo === 'pesce') k = 'pesce';
+      else if (ing.gruppo === 'carne') k = BIANCHE[ing.id] ? 'bianca' : 'rossa';
+      else if (ing.gruppo === 'salumi') k = 'salumi';
+      else if (ing.gruppo === 'uova') k = 'uova';
+      else if (ing.gruppo === 'formaggi') k = 'formaggi';
+      if (k) { g[k] += p; tot += p; }
+    });
+    var best = 'veg', bv = 0;
+    Object.keys(g).forEach(function (k) { if (g[k] > bv) { bv = g[k]; best = k; } });
+    if (bv / r.porz < 5) best = 'veg';
+    return (clsCache[r.id] = best);
+  };
+
+  /* ---------- insieme di ricette valutate (base di idee e menu) ----------
+     o: {pasto, portate, settings, fridge, ctx, month, maxMin, kcalMax, golose, budgetPP} */
+  E.pool = function (o) {
+    var u = E.userFrom(o.settings), staples = E.stapleSet(o.settings.dispensa), fr = o.fridge || E.fridgeOf([], []), out = [];
+    D.rec.forEach(function (r) {
+      if (o.pasto && r.pasti.indexOf(o.pasto) < 0) return;
+      if (o.portate && o.portate.indexOf(r.portata) < 0) return;
+      if (o.maxMin && r.min > o.maxMin) return;
+      var ev = E.evaluate(r, u, fr, staples); if (ev.hidden) return;
+      var n = E.nutr(ev.used, r.porz, r);
+      if (o.kcalMax && n.kcal > o.kcalMax) return;
+      var label = E.label(n, r, ev.used);
+      if (!o.golose && label.tipo === 'G') return;
+      var pp = E.costOf(ev.used, o.ctx) / r.porz;
+      if (o.budgetPP && pp > o.budgetPP) return;
+      out.push({ r: r, ev: ev, n: n, label: label, cost: pp, cls: E.protClass(r), seas: E.seasonOf(ev.used, o.month || 1) });
+    });
+    return out;
+  };
+
+  /* Idee di pasto: lista ordinata e variata. Preferisce piatti equilibrati, di stagione, con ingredienti del frigo (se o.useFridge). */
+  E.ideas = function (o) {
+    var pool = E.pool(o), rnd = E.rng(o.seed || 1);
+    pool.forEach(function (it) {
+      var s = 0;
+      if (it.label.tipo === 'E') s += 2;
+      s += Math.min(it.seas['in'].length, 3) * 0.8 - Math.min(it.seas.out.length, 3) * 1.6;
+      if (o.useFridge) {
+        if (it.ev.cat === 'subito') s += 3; else if (it.ev.cat === 'poco') s += 1.5;
+        s += it.ev.starUsed * 0.8 + Math.min(it.ev.fridgeUsed, 5) * 0.2;
+      }
+      it.score = s + rnd() * 1.8;
+    });
+    var rest = pool.slice(), res = [], seenP = {}, seenC = {}, lim = o.limit || 80;
+    while (rest.length && res.length < lim) {
+      var bi = 0, bs = -1e9;
+      for (var i = 0; i < rest.length; i++) {
+        var x = rest[i], s2 = x.score - 0.9 * (seenP[x.r.portata] || 0) - 0.7 * (seenC[x.cls] || 0);
+        if (s2 > bs) { bs = s2; bi = i; }
+      }
+      var pick = rest.splice(bi, 1)[0];
+      seenP[pick.r.portata] = (seenP[pick.r.portata] || 0) + 1; seenC[pick.cls] = (seenC[pick.cls] || 0) + 1;
+      res.push(pick);
+    }
+    return { items: res, total: pool.length };
+  };
+
+  /* ---------- menu del giorno o della settimana ----------
+     o: {settings, ctx, month, seed, days (1 o 7), persone, golose, maxMin, kcalMax, budgetPP}
+     Il menu alterna le fonti di proteine: in 7 giorni 3 piatti con legumi, 3 con pesce, 2 con carne bianca,
+     2 con uova, 2 con formaggi, 2 senza proteine animali evidenti. Niente carne rossa e niente salumi come piatto principale. */
+  var WEEK_MIX = ['legumi', 'legumi', 'legumi', 'pesce', 'pesce', 'pesce', 'bianca', 'bianca', 'uova', 'uova', 'formaggi', 'formaggi', 'veg', 'veg'];
+  E.makeMenu = function (o) {
+    var days = o.days === 7 ? 7 : 1, rnd = E.rng(o.seed || 1), n = o.persone || 2;
+    var base = { settings: o.settings, ctx: o.ctx, month: o.month, maxMin: o.maxMin, kcalMax: o.kcalMax, golose: o.golose, budgetPP: o.budgetPP };
+    var mk = function (pasto, portate) { return E.pool(Object.assign({}, base, { pasto: pasto, portate: portate })); };
+    var pools = { C: mk('C', ['b']), P: mk('P', ['1', 'u', '2']), D: mk('D', ['2', 'u', '1']) }, sides = mk('P', ['v']);
+    var used = {}, entries = [], golose = 0;
+    var W = { P: { '1': 1.0, u: 0.9, '2': 0.4 }, D: { '2': 1.0, u: 0.9, '1': 0.5 } };
+    function sc(it, meal) {
+      var s = (W[meal] ? W[meal][it.r.portata] : 0) + Math.min(it.seas['in'].length, 3) * 0.5 - Math.min(it.seas.out.length, 3) * 1.2 + rnd() * 1.4;
+      /* un menu fatto solo di piatti leggeri sarebbe troppo scarso: preferisco i piatti piu' sostanziosi */
+      var kc = it.n.kcal;
+      if (meal === 'P' || meal === 'D') s += Math.min(Math.max((kc - 250) / 250, 0), 1) * 1.2;
+      else if (meal === 'C') s += Math.min(Math.max((kc - 150) / 200, 0), 1) * 1.0;
+      if (it.label.tipo === 'G') s -= 1.5;
+      return s;
+    }
+    function best(list, filter, meal) {
+      var b = null, bs = -1e9;
+      list.forEach(function (it) {
+        if (used[it.r.id]) return;
+        if (it.label.tipo === 'G' && golose >= (days === 7 ? 1 : 0)) return;
+        if (filter && !filter(it)) return;
+        var s = sc(it, meal); if (s > bs) { bs = s; b = it; }
+      });
+      return b;
+    }
+    function put(it, d, m) {
+      used[it.r.id] = 1; if (it.label.tipo === 'G') golose++;
+      entries.push({ rid: it.r.id, n: n, d: d, m: m });
+    }
+    /* classi di proteina disponibili per pranzo e cena */
+    var avail = {}; ['P', 'D'].forEach(function (m) { pools[m].forEach(function (it) { avail[it.cls] = (avail[it.cls] || 0) + 1; }); });
+    var slots = []; for (var d = 0; d < days; d++) slots.push({ d: d, m: 'P' }, { d: d, m: 'D' });
+    var bag = WEEK_MIX.slice(), fallback = ['legumi', 'veg'], fi = 0;
+    bag = bag.map(function (c) { return (avail[c] >= 3) ? c : fallback[fi++ % 2]; });
+    bag = bag.map(function (c) { return (avail[c] >= 3) ? c : 'veg'; });
+    var classes;
+    if (slots.length < bag.length) {
+      /* un solo giorno: due classi diverse prese a caso dal mazzo */
+      var shuf = bag.slice().sort(function () { return rnd() - 0.5; }), pickc = [];
+      shuf.forEach(function (c) { if (pickc.length < slots.length && pickc.indexOf(c) < 0) pickc.push(c); });
+      classes = pickc;
+    } else {
+      var bestOrd = null, bestPen = 1e9;
+      for (var t = 0; t < 300; t++) {
+        var ord = bag.slice(); for (var k = ord.length - 1; k > 0; k--) { var j = Math.floor(rnd() * (k + 1)); var tmp = ord[k]; ord[k] = ord[j]; ord[j] = tmp; }
+        var pen = 0;
+        for (var q = 0; q < ord.length; q++) {
+          if (q % 2 === 1 && ord[q] === ord[q - 1]) pen += 3;
+          if (q >= 2 && ord[q] === ord[q - 2]) pen += 1;
+        }
+        if (pen < bestPen) { bestPen = pen; bestOrd = ord; if (!pen) break; }
+      }
+      classes = bestOrd;
+    }
+    slots.forEach(function (sl, i) {
+      var cls = classes[i], list = pools[sl.m];
+      var it = best(list, function (x) { return x.cls === cls; }, sl.m) || best(list, null, sl.m);
+      if (!it) return;
+      put(it, sl.d, sl.m);
+      /* secondi, e primi con poca verdura, vanno con un contorno */
+      if (it.r.portata === '2' || (it.r.portata === '1' && it.n.veg < 120)) { var side = best(sides, null, 'S'); if (side) put(side, sl.d, sl.m); }
+    });
+    for (var dd = 0; dd < days; dd++) {
+      var bk = best(pools.C, null, 'C'); if (bk) put(bk, dd, 'C');
+    }
+    var mo = { C: 0, P: 1, D: 2 };
+    entries.sort(function (a, b) { return a.d - b.d || mo[a.m] - mo[b.m]; });
+    return entries;
+  };
+
+  /* Informazioni su una voce del menu: ricetta valutata, valori per porzione, costo a porzione. null se la ricetta e' nascosta dalle esclusioni. */
+  E.entryInfo = function (en, settings, fridge, ctx) {
+    var r = D.recById[en.rid]; if (!r) return null;
+    var ev = E.evaluate(r, E.userFrom(settings), fridge, E.stapleSet(settings.dispensa));
+    if (ev.hidden) return null;
+    var nu = E.nutr(ev.used, r.porz, r);
+    return { r: r, ev: ev, n: nu, label: E.label(nu, r, ev.used), cost: E.costOf(ev.used, ctx) / r.porz };
   };
 
   return E;

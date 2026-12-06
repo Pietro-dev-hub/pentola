@@ -13,12 +13,14 @@
   C.GRUPPI_EXCL = ['carne', 'salumi', 'pesce', 'uova', 'latticini', 'formaggi', 'frutta', 'verdura', 'legumi', 'guscio', 'dolci', 'vegetali', 'erbe', 'spezie'];
   C.TAG_EXCL = [['funghi', 'Funghi'], ['aglio-cipolla', 'Aglio e cipolla'], ['agrumi', 'Agrumi'], ['pomodoro', 'Pomodoro'],
     ['solanacee', 'Solanacee (pomodoro, patate, melanzane, peperoni)'], ['crucifere', 'Crucifere (cavoli, broccoli, rape)']];
-  C.VERSION = '1.0';
+  C.VERSION = '2.0';
 
   /* ---------- dati salvati ---------- */
   function defaultState() {
-    return { v: 1, settings: E.defaults(), fridge: { ids: [], star: [] },
-      filters: { maxMin: 0, kcalMax: 0, golose: false, veg: false, vegan: false, gf: false, lf: false } };
+    var st = { v: 2, settings: E.defaults(), fridge: { ids: [], star: [] },
+      filters: { maxMin: 0, kcalMax: 0, golose: false, veg: false, vegan: false, gf: false, lf: false, budget: 0 },
+      prezzi: {}, menu: { giorni: 1, persone: 2, voci: [] }, spesa: { fatti: [] } };
+    return st;
   }
   C.defaultState = defaultState;
   function inList(v, arr) { return arr.indexOf(v) >= 0; }
@@ -37,6 +39,7 @@
     d.ingEsclusi = (Array.isArray(s.ingEsclusi) ? s.ingEsclusi : []).filter(function (i) { return D.ing[i]; });
     d.dispensa = Array.isArray(s.dispensa) ? s.dispensa.filter(function (i) { return D.ing[i]; }) : d.dispensa;
     d.tema = inList(s.tema, ['auto', 'light', 'dark']) ? s.tema : 'auto';
+    d.livello = inList(s.livello, ['discount', 'standard', 'alto']) ? s.livello : 'standard';
     d.onboarded = !!s.onboarded;
     var f = o.fridge && typeof o.fridge === 'object' ? o.fridge : {};
     st.fridge.ids = (Array.isArray(f.ids) ? f.ids : []).filter(function (i, k, a) { return D.ing[i] && a.indexOf(i) === k; });
@@ -45,6 +48,23 @@
     st.filters.maxMin = inList(q.maxMin, [15, 30]) ? q.maxMin : 0;
     st.filters.kcalMax = inList(q.kcalMax, [300, 400, 500, 600, 800]) ? q.kcalMax : 0;
     ['golose', 'veg', 'vegan', 'gf', 'lf'].forEach(function (k) { st.filters[k] = !!q[k]; });
+    st.filters.budget = inList(q.budget, [1, 2, 3, 5]) ? q.budget : 0;
+    /* prezzi scritti dall'utente */
+    var pr = o.prezzi && typeof o.prezzi === 'object' ? o.prezzi : {};
+    Object.keys(pr).forEach(function (id) { var v = +pr[id]; if (D.ing[id] && v >= 0.05 && v <= 20000) st.prezzi[id] = Math.round(v * 100) / 100; });
+    /* menu */
+    var m = o.menu && typeof o.menu === 'object' ? o.menu : {};
+    st.menu.giorni = m.giorni === 7 ? 7 : 1;
+    st.menu.persone = Math.max(1, Math.min(12, parseInt(m.persone, 10) || d.persone));
+    st.menu.voci = (Array.isArray(m.voci) ? m.voci : []).slice(0, 150).map(function (v) {
+      if (!v || !D.recById[v.rid] || !inList(v.m, ['C', 'P', 'D'])) return null;
+      var o2 = { rid: v.rid, n: Math.max(1, Math.min(12, parseInt(v.n, 10) || st.menu.persone)), d: Math.max(0, Math.min(6, parseInt(v.d, 10) || 0)), m: v.m };
+      var fl = (Array.isArray(v.f) ? v.f : []).filter(function (x) { return inList(x, ['veg', 'vegan', 'gf', 'lf']); });
+      if (fl.length) o2.f = fl;
+      return o2;
+    }).filter(Boolean).filter(function (v) { return v.d < st.menu.giorni; });
+    var sp = o.spesa && typeof o.spesa === 'object' ? o.spesa : {};
+    st.spesa.fatti = (Array.isArray(sp.fatti) ? sp.fatti : []).filter(function (i, k, arr) { return D.ing[i] && arr.indexOf(i) === k; });
     return st;
   }
   C.sanitize = sanitize;
@@ -79,14 +99,20 @@
   }
 
   /* ---------- impostazioni con i filtri dieta temporanei ---------- */
-  C.effSettings = function () {
-    var s = JSON.parse(JSON.stringify(C.state.settings)), f = C.state.filters;
-    if (f.vegan) s.dieta = 'vegana';
-    else if (f.veg && (s.dieta === 'onnivora' || s.dieta === 'pescetariana')) s.dieta = 'vegetariana';
-    if (f.gf && s.allerg.indexOf('glutine') < 0) s.allerg.push('glutine');
-    if (f.lf) s.intollLattosio = true;
+  /* Elenco dei filtri dieta attivi nella ricerca (valgono solo per quella ricerca). */
+  C.activeFilters = function () { var f = C.state.filters, out = []; ['veg', 'vegan', 'gf', 'lf'].forEach(function (k) { if (f[k]) out.push(k); }); return out; };
+  /* Impostazioni dell'utente con in piu' i filtri indicati (veg, vegan, gf, lf). */
+  C.withFilters = function (list) {
+    var s = JSON.parse(JSON.stringify(C.state.settings)), has = function (k) { return list && list.indexOf(k) >= 0; };
+    if (has('vegan')) s.dieta = 'vegana';
+    else if (has('veg') && (s.dieta === 'onnivora' || s.dieta === 'pescetariana')) s.dieta = 'vegetariana';
+    if (has('gf') && s.allerg.indexOf('glutine') < 0) s.allerg.push('glutine');
+    if (has('lf')) s.intollLattosio = true;
     return s;
   };
+  C.effSettings = function () { return C.withFilters(C.activeFilters()); };
+  /* Impostazioni valide per una voce del menu: il profilo piu' i filtri attivi quando e' stata aggiunta. */
+  C.settingsFor = function (en) { return en && en.f && en.f.length ? C.withFilters(en.f) : C.state.settings; };
   C.fridgeObj = function () { return E.fridgeOf(C.state.fridge.ids, C.state.fridge.star); };
   /* Toglie dal frigo gli ingredienti che nel frattempo l'utente ha escluso. */
   C.cleanFridge = function () {
@@ -106,6 +132,7 @@
   function niceG(g) { if (g < 5) return Math.max(0.5, Math.round(g * 2) / 2); if (g < 20) return Math.round(g); if (g < 1000) return Math.round(g / 5) * 5; return Math.round(g / 10) * 10; }
   var LIQ = /^(latte|bevanda|olio|aceto|salsa-soia|passata|brodo|acqua|panna|succo|caffe|te$|vino)/;
   function isLiquid(ing) { return ing.gruppo === 'bevande' || ing.gruppo === 'bevande-veg' || LIQ.test(ing.id); }
+  C.isLiquid = isLiquid;
   C.fmtQty = function (ing, g) {
     var liq = isLiquid(ing), v = niceG(g), txt;
     if (!liq && v >= 1000) txt = nfmt(v / 1000, 2) + ' kg'; else txt = nfmt(v, 1) + (liq ? ' ml' : ' g');
@@ -283,7 +310,7 @@
         C.infoBtn('home')),
       h('h1', { tabindex: '-1', id: 'screen-title' }, ico('pot'), 'Pentola'),
       h('p', 'Scrivi cosa hai in frigo. Ti propongo ricette pronte o quasi, divise tra equilibrate e golose.'));
-    var body = h('main.scr', h('div.hq', 'Che pasto prepari?'), h('div.tiles', tiles),
+    var body = h('main.scr', h('div.hq', 'Che pasto prepari?'), h('div.tiles', tiles), C.homeExtra ? C.homeExtra() : null,
       h('div.profile', ico('check'), h('span', h('b', 'Profilo: '), C.profileSummary()),
         h('button.btn.sec', { type: 'button', onclick: function () { C.go('#/impostazioni'); } }, 'Modifica')));
     C.show([hero, body], { home: true });
@@ -296,8 +323,8 @@
       h('h2', 'Da dove vuoi partire?'),
       h('button.tile', { type: 'button', 'data-strada': 'frigo', onclick: function () { C.go('#/frigo/' + p); } },
         h('span.ti', ico('fridge')), h('span', h('b', 'Cosa ho in frigo'), h('span.d', 'Scrivi cosa hai e ti dico cosa cucinare. Anche con 1 o 2 cose da comprare.')), h('span.go', ico('chev'))),
-      h('button.tile', { type: 'button', disabled: true, 'data-strada': 'idee' },
-        h('span.ti', ico('bulb')), h('span', h('b', 'Dammi idee'), h('span.d', 'Idee di pasto con lista della spesa, costo e calorie.')), h('span.badge', 'Prossima versione')));
+      h('button.tile', { type: 'button', 'data-strada': 'idee', onclick: function () { C.go('#/idee/' + p); } },
+        h('span.ti', ico('bulb')), h('span', h('b', 'Dammi idee'), h('span.d', 'Idee di pasto di stagione, con costo, calorie e lista della spesa.')), h('span.go', ico('chev'))));
     C.show(C.screen({ key: 'strada', title: C.PASTI[p], back: '#/', body: body }));
   };
 
@@ -421,6 +448,7 @@
           g ? h('span.pill.go', ico('heart'), 'Golosa') : h('span.pill.eq', ico('leaf'), 'Equilibrata'),
           h('span', ico('clock'), ' ' + rc.min + ' min'),
           h('span', ico('flame'), ' ' + Math.round(ev.n.kcal) + ' kcal a porzione'),
+          h('span.cost', { 'data-cost': '' }, C.eur(E.costOf(ev.used, C.ctx()) / rc.porz) + ' a porzione'),
           h('span', C.PORTATA[rc.portata])),
         h('h3', rc.nome),
         ev.starUsed ? h('p.line', h('span.pill.star', ico('star', 'fill'), 'Usa ingredienti da consumare presto')) : null,

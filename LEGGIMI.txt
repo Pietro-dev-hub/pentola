@@ -1,4 +1,4 @@
-PENTOLA, versione 1.0 (tappa 1)
+PENTOLA, versione 2.0 (tappa 2)
 Scrivi cosa hai in frigo e scopri cosa cucinare. Ricette equilibrate e golose,
 con calorie e nutrienti. Funziona anche senza internet.
 
@@ -6,9 +6,10 @@ COSA C'È NELLA CARTELLA
   index.html             la pagina principale
   style.css              l'aspetto
   data.js                le ricette e gli ingredienti
-  engine.js              il calcolo (abbinamento al frigo, esclusioni, etichette)
+  engine.js              il calcolo (frigo, esclusioni, etichette, costi, spesa, menu)
   ui.js, info.js,        le schermate e i testi dei pulsanti "i"
-  app.js, screens.js
+  app.js, spesa.js,
+  screens.js
   manifest.webmanifest   i dati per installarla (nome, icone, colori)
   sw.js                  la parte che la fa funzionare senza internet
   icons/                 le icone
@@ -55,6 +56,10 @@ COSA C'È NELLA CARTELLA
   Impostazioni (icona con i cursori, in alto a destra nella home).
   Poi: scegli il pasto, scegli "Cosa ho in frigo", scrivi gli ingredienti,
   tocca la stella su quelli da usare presto, premi "Cerca ricette".
+  Oppure scegli "Dammi idee": piatti di stagione con costo e calorie.
+  Da ogni piatto puoi premere "Al menu". In "Il mio menu" crei il menu del
+  giorno o della settimana. In "La spesa" trovi la lista pronta, divisa per
+  reparto, con il costo stimato. Puoi cambiare i prezzi toccandoli.
   Ogni schermata ha il pulsante "i" con le regole spiegate.
 
 5. I TUOI DATI
@@ -65,8 +70,10 @@ COSA C'È NELLA CARTELLA
 
 6. AGGIORNARE L'APP IN FUTURO
   Sostituisci i file nel repository (Add file, poi Upload files).
-  Apri sw.js e cambia 'pentola-v1' in 'pentola-v2' (poi v3 e così via).
+  In questa versione il numero in sw.js è già 'pentola-v3': non devi
+  cambiarlo tu. Alla versione dopo ti avviso io.
   Chi usa l'app vede la versione nuova alla seconda apertura.
+  I dati salvati (frigo, allergie, impostazioni) non si perdono.
 
 COSA DEVI SAPERE SUI VALORI
   Calorie e nutrienti sono stime calcolate da valori medi degli alimenti
@@ -75,12 +82,12 @@ COSA DEVI SAPERE SUI VALORI
   scritte nel pulsante "i" della schermata dei risultati.
   L'app non è un dispositivo medico. Con allergie gravi leggi sempre le
   etichette dei prodotti: l'app non può sapere se contengono tracce.
+  I prezzi sono medie italiane indicative scelte dall'autore, non rilevate
+  nei negozi: cambiali con quelli veri. La stagionalità di frutta e verdura
+  è indicativa.
 
-COSA NON FA ANCORA (versione 1)
-  "Dammi idee" è visibile ma disattivato: arriva con la tappa 2, insieme a
-  lista della spesa, costi indicativi, calorie, menu del giorno e della
-  settimana e stagionalità.
+COSA NON FA ANCORA (versione 2)
   Tappa 3: ricette preferite con note, modifica delle ricette, ricette tue,
-  condivisione.
+  condivisione delle ricette.
   Tappa 4: occasioni (Natale, Capodanno, Pasqua, compleanni, cene tra
   amici) con ospiti ed esigenze diverse.
