@@ -1,4 +1,4 @@
-/* Pentola: Dammi idee, menu del giorno e della settimana, lista della spesa e prezzi. */
+/* YouPot: Dammi idee, menu del giorno e della settimana, lista della spesa e prezzi. */
 (function (w) {
   'use strict';
   var P = w.P, h = P.h, ico = P.ico, E = w.PentolaEngine, C = P.core, D = E.data();
@@ -61,7 +61,7 @@
     var body = h('div.stack-s',
       h('p', 'Quanto costa ' + ing.nome.toLowerCase() + ' dove fai la spesa? Scrivi il prezzo in euro al ' + unit + '.'),
       h('label.flabel', { for: 'pr-in' }, 'Prezzo al ' + unit + ' (€)'), inp,
-      h('p.small.muted', 'Prezzo indicato da Pentola: ' + C.eur(std) + ' al ' + unit + '. Confezione tipica: ' + qty(id, ing.conf) + '.'),
+      h('p.small.muted', 'Prezzo indicato da YouPot: ' + C.eur(std) + ' al ' + unit + '. Confezione tipica: ' + qty(id, ing.conf) + '.'),
       h('p.small.muted', 'Il prezzo vale per tutte le ricette e per la lista della spesa.'));
     inp.id = 'pr-in';
     var sh, foot = [];

@@ -1,4 +1,4 @@
-PENTOLA, versione 2.0 (tappa 2)
+YOUPOT, versione 2.1 (tappa 2, nuovo nome e nuova grafica)
 Scrivi cosa hai in frigo e scopri cosa cucinare. Ricette equilibrate e golose,
 con calorie e nutrienti. Funziona anche senza internet.
 
@@ -13,7 +13,13 @@ COSA C'È NELLA CARTELLA
   manifest.webmanifest   i dati per installarla (nome, icone, colori)
   sw.js                  la parte che la fa funzionare senza internet
   icons/                 le icone
-  fonts/                 i caratteri usati (licenze incluse)
+  fonts/                 i caratteri usati: Young Serif, Familjen Grotesk, Onest
+                         (licenze incluse)
+
+NOME DEL REPOSITORY
+  L'app si chiama YouPot, ma il repository su GitHub resta "pentola" e
+  l'indirizzo resta https://pietro-dev-hub.github.io/pentola/
+  Non rinominarlo: se cambia l'indirizzo, i dati salvati non si ritrovano.
 
 1. PROVARLA SUBITO SUL COMPUTER
   Fai doppio clic su index.html. Si apre nel browser e funziona.
@@ -23,11 +29,11 @@ COSA C'È NELLA CARTELLA
 2. PUBBLICARLA SU GITHUB (gratis, come hai fatto per Sorso)
   a) Vai su github.com e accedi.
   b) In alto a destra premi il + e scegli "New repository".
-  c) In "Repository name" scrivi: pentola
+  c) In "Repository name" scrivi: pentola (il nome del repository resta questo)
      Lascia selezionato "Public". Premi "Create repository".
   d) Nella pagina che compare, nel riquadro "Quick setup", premi il link
      "uploading an existing file".
-  e) Decomprimi lo zip. Apri la cartella Pentola_Sito, premi Ctrl+A per
+  e) Decomprimi lo zip. Apri la cartella decompressa, premi Ctrl+A per
      selezionare tutto quello che contiene e trascinalo nella pagina di GitHub.
      Trascina il CONTENUTO della cartella, non la cartella stessa:
      index.html deve stare subito dentro il repository.
@@ -64,13 +70,14 @@ COSA C'È NELLA CARTELLA
 
 5. I TUOI DATI
   Restano solo sul dispositivo. Non c'è nessun account e nessun server.
+  I backup fatti con il vecchio nome (pentola-backup) si importano senza problemi.
   Per cambiare telefono o fare una copia di sicurezza:
   Impostazioni, poi "Esporta backup". Sul nuovo dispositivo:
   Impostazioni, poi "Importa backup".
 
 6. AGGIORNARE L'APP IN FUTURO
   Sostituisci i file nel repository (Add file, poi Upload files).
-  In questa versione il numero in sw.js è già 'pentola-v3': non devi
+  In questa versione il numero in sw.js è già 'youpot-v4': non devi
   cambiarlo tu. Alla versione dopo ti avviso io.
   Chi usa l'app vede la versione nuova alla seconda apertura.
   I dati salvati (frigo, allergie, impostazioni) non si perdono.

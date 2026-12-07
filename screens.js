@@ -1,4 +1,4 @@
-/* Pentola: schermate Ricetta, Cucina, Impostazioni, Introduzione e avvio. */
+/* YouPot: schermate Ricetta, Cucina, Impostazioni, Introduzione e avvio. */
 (function (w) {
   'use strict';
   var P = w.P, h = P.h, ico = P.ico, E = w.PentolaEngine, C = P.core, D = E.data();
@@ -305,9 +305,9 @@
   /* backup */
   function ymd() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   function exportBackup() {
-    var data = JSON.stringify({ app: 'pentola', versione: 2, esportato: new Date().toISOString(), dati: C.state }, null, 1);
+    var data = JSON.stringify({ app: 'youpot', versione: 2, esportato: new Date().toISOString(), dati: C.state }, null, 1);
     var url = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
-    var a = h('a', { href: url, download: 'pentola-backup-' + ymd() + '.json' });
+    var a = h('a', { href: url, download: 'youpot-backup-' + ymd() + '.json' });
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
     P.toast('Backup creato. Lo trovi nei download.');
@@ -316,8 +316,8 @@
     var rd = new FileReader();
     rd.onerror = function () { P.toast('Non riesco a leggere il file.'); };
     rd.onload = function () {
-      var o; try { o = JSON.parse(rd.result); } catch (e) { P.toast('Il file non è un backup di Pentola.'); return; }
-      if (!o || o.app !== 'pentola' || !o.dati) { P.toast('Il file non è un backup di Pentola.'); return; }
+      var o; try { o = JSON.parse(rd.result); } catch (e) { P.toast('Il file non è un backup di YouPot.'); return; }
+      if (!o || (o.app !== 'pentola' && o.app !== 'youpot') || !o.dati) { P.toast('Il file non è un backup di YouPot.'); return; }
       var st = C.sanitize(o.dati); st.settings.onboarded = true;
       P.confirm({ title: 'Importare il backup?', text: 'Sostituisce impostazioni, frigo, menu e prezzi che hai ora. Backup del ' + (o.esportato ? String(o.esportato).slice(0, 10) : 'giorno sconosciuto') + '.', ok: 'Importa' }).then(function (ok) {
         if (!ok) return;
@@ -340,9 +340,9 @@
         } }, ico('trash'), 'Cancella tutto')), fileInp], 'sec-backup');
   }
   function secInfo() {
-    return box('Informazioni', [h('p.small', 'Pentola versione ' + C.VERSION + '. ' + D.rec.length + ' ricette e ' + D.ingList.length + ' ingredienti.'),
-      h('p.small.muted', 'Calorie e nutrienti sono stime a partire da valori medi degli alimenti. Pentola non è un dispositivo medico e non sostituisce il parere di un medico o di un dietista. Se hai allergie gravi, controlla sempre le etichette dei prodotti.'),
-      h('p.small.muted', 'Caratteri: Familjen Grotesk e Onest, licenza SIL Open Font License.')], 'sec-info');
+    return box('Informazioni', [h('p.small', 'YouPot versione ' + C.VERSION + '. ' + D.rec.length + ' ricette e ' + D.ingList.length + ' ingredienti.'),
+      h('p.small.muted', 'Calorie e nutrienti sono stime a partire da valori medi degli alimenti. YouPot non è un dispositivo medico e non sostituisce il parere di un medico o di un dietista. Se hai allergie gravi, controlla sempre le etichette dei prodotti.'),
+      h('p.small.muted', 'Caratteri: Young Serif, Familjen Grotesk e Onest, licenza SIL Open Font License.')], 'sec-info');
   }
 
   C.routes.impostazioni = function () {
@@ -356,10 +356,10 @@
     function finish() { s.onboarded = true; C.save(); C.go(was ? '#/impostazioni' : '#/', true); }
     var body;
     if (step === 1) {
-      body = h('div.stack', h('h2', 'Benvenuto in Pentola'),
+      body = h('div.stack', h('h2', 'Benvenuto in YouPot'),
         h('p', 'Scrivi cosa hai in frigo e ti propongo cosa cucinare. Ogni ricetta è etichettata Equilibrata o Golosa, con calorie e nutrienti per porzione.'),
         h('p', 'Prima ti faccio poche domande su allergie e preferenze, così non ti propongo cose che non puoi o non vuoi mangiare.'),
-        h('div.note', ico('warn'), h('span', 'Pentola non è un dispositivo medico. I valori sono stime. Con allergie gravi leggi sempre le etichette dei prodotti.')));
+        h('div.note', ico('warn'), h('span', 'YouPot non è un dispositivo medico. I valori sono stime. Con allergie gravi leggi sempre le etichette dei prodotti.')));
     } else if (step === 2) body = h('div.stack', secPersone());
     else if (step === 3) body = h('div.stack', secAllergie());
     else if (step === 4) body = h('div.stack', secDieta());
@@ -367,7 +367,7 @@
     else body = h('div.stack', secDispensa(), secTema());
     var dots = h('div.dots', { role: 'img', 'aria-label': 'Passo ' + step + ' di ' + N }, [1, 2, 3, 4, 5, 6].map(function (i) { return h('i' + (i === step ? '.on' : '')); }));
     var foot = [step < N ? h('button.btn.pri', { type: 'button', 'data-act': 'avanti', onclick: function () { C.go('#/benvenuto/' + (step + 1)); } }, step === 1 ? 'Iniziamo' : 'Avanti')
-      : h('button.btn.pri', { type: 'button', 'data-act': 'fine', onclick: finish }, 'Inizia a usare Pentola'),
+      : h('button.btn.pri', { type: 'button', 'data-act': 'fine', onclick: finish }, 'Inizia a usare YouPot'),
       step < N ? h('button.btn.ghost', { type: 'button', 'data-act': 'salta', style: 'flex:0 0 auto', onclick: finish }, 'Salta') : null];
     C.show(C.screen({ key: 'ob' + step, title: step === 1 ? 'Benvenuto' : 'Passo ' + step + ' di ' + N, back: step > 1 ? '#/benvenuto/' + (step - 1) : (was ? '#/impostazioni' : null), right: dots, body: body, foot: foot }), { foot: true });
   };

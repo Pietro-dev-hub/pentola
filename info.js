@@ -1,4 +1,4 @@
-/* Pentola: testi del pulsante "i". Ogni schermata ha il suo. I numeri arrivano dal motore, cosi' il testo non puo' diventare diverso dalle regole vere. */
+/* YouPot: testi del pulsante "i". Ogni schermata ha il suo. I numeri arrivano dal motore, cosi' il testo non puo' diventare diverso dalle regole vere. */
 (function (w) {
   'use strict';
   var P = w.P = w.P || {};
@@ -6,7 +6,7 @@
   function fmt(n) { return String(n).replace('.', ','); }
 
   var AVVISO = { h: 'Salute e allergie', p: [
-    'Pentola non è un dispositivo medico e non sostituisce il parere di un medico o di un dietista.',
+    'YouPot non è un dispositivo medico e non sostituisce il parere di un medico o di un dietista.',
     'Se hai un\'allergia grave, leggi sempre l\'etichetta dei prodotti confezionati. L\'app esclude gli ingredienti che indichi, ma non può sapere se un prodotto contiene tracce di un allergene.'
   ] };
 
@@ -44,7 +44,7 @@
     ] };
 
     T.menu = { titolo: 'Il mio menu', blocchi: [
-      { h: 'Giorno o settimana', p: ['Scegli se vuoi un menu per un giorno o per sette. Premi «Crea un menu» e Pentola sceglie i piatti. Puoi cambiare un piatto con «Cambia», toglierlo, o aggiungerne altri a mano.'] },
+      { h: 'Giorno o settimana', p: ['Scegli se vuoi un menu per un giorno o per sette. Premi «Crea un menu» e YouPot sceglie i piatti. Puoi cambiare un piatto con «Cambia», toglierlo, o aggiungerne altri a mano.'] },
       { h: 'Come costruisco il menu', p: ['Nella settimana alterno le fonti di proteine, ispirandomi alle frequenze indicate dalle linee guida italiane (LARN): 3 piatti con legumi, 3 con pesce, 2 con carne bianca, 2 con uova, 2 con formaggi, 2 a base di cereali e verdure. Non propongo carne rossa né salumi come piatto principale. Se escludi qualcosa, le quote passano a legumi e verdure.',
         'Al pranzo e alla cena i piatti sono equilibrati e abbastanza sostanziosi. Con i secondi, e con i primi che hanno poca verdura, aggiungo un contorno. La colazione cambia ogni giorno. Preferisco ingredienti di stagione e non ripeto lo stesso piatto.'] },
       { h: 'Persone', p: ['Il numero di persone vale per tutti i piatti del menu. Le quantità e la spesa si adattano.'] },
@@ -131,7 +131,7 @@
       { h: 'Passi', p: ['Usa Avanti e Indietro per cambiare passo. Funzionano anche le frecce della tastiera.'] },
       { h: 'Timer', p: ['Quando un passo indica un tempo trovi il pulsante Timer. Puoi avviare più timer insieme. Alla fine senti un suono e, se il telefono lo consente, una vibrazione.',
         'Tieni aperta questa pagina: se chiudi l\'app o blocchi lo schermo, il timer può non suonare.'] },
-      { h: 'Schermo acceso', p: ['Se il telefono o il browser lo consente, Pentola tiene lo schermo acceso mentre cucini.'] },
+      { h: 'Schermo acceso', p: ['Se il telefono o il browser lo consente, YouPot tiene lo schermo acceso mentre cucini.'] },
       { h: 'Ingredienti', p: ['Il pulsante Ingredienti mostra le quantità senza uscire dalla modalità cucina.'] },
       { h: 'Uscire', p: ['Se esci dalla modalità cucina i timer si fermano.'] }
     ] };

@@ -1,4 +1,4 @@
-/* Pentola: nucleo dell'app (dati salvati, navigazione, schermate Home, Strada, Frigo, Risultati). */
+/* YouPot: nucleo dell'app (dati salvati, navigazione, schermate Home, Strada, Frigo, Risultati). */
 (function (w) {
   'use strict';
   var P = w.P, h = P.h, ico = P.ico, E = w.PentolaEngine;
@@ -13,7 +13,7 @@
   C.GRUPPI_EXCL = ['carne', 'salumi', 'pesce', 'uova', 'latticini', 'formaggi', 'frutta', 'verdura', 'legumi', 'guscio', 'dolci', 'vegetali', 'erbe', 'spezie'];
   C.TAG_EXCL = [['funghi', 'Funghi'], ['aglio-cipolla', 'Aglio e cipolla'], ['agrumi', 'Agrumi'], ['pomodoro', 'Pomodoro'],
     ['solanacee', 'Solanacee (pomodoro, patate, melanzane, peperoni)'], ['crucifere', 'Crucifere (cavoli, broccoli, rape)']];
-  C.VERSION = '2.0';
+  C.VERSION = '2.1';
 
   /* ---------- dati salvati ---------- */
   function defaultState() {
@@ -90,7 +90,7 @@
   };
   C.updateThemeColor = function (home) {
     var m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.content = home ? '#173A8A' : (C.dark ? '#0D1526' : '#F2F5FB');
+    if (m) m.content = home ? '#B8281D' : (C.dark ? '#1B0F0C' : '#FFF7EF');
   };
   if (w.matchMedia) {
     var mq = matchMedia('(prefers-color-scheme: dark)');
@@ -308,7 +308,7 @@
       h('div.hero-bar',
         h('button.ibtn', { type: 'button', 'aria-label': 'Impostazioni', 'data-nav': 'impostazioni', onclick: function () { C.go('#/impostazioni'); } }, ico('sliders')),
         C.infoBtn('home')),
-      h('h1', { tabindex: '-1', id: 'screen-title' }, ico('pot'), 'Pentola'),
+      h('h1', { tabindex: '-1', id: 'screen-title' }, ico('pot'), 'YouPot'),
       h('p', 'Scrivi cosa hai in frigo. Ti propongo ricette pronte o quasi, divise tra equilibrate e golose.'));
     var body = h('main.scr', h('div.hq', 'Che pasto prepari?'), h('div.tiles', tiles), C.homeExtra ? C.homeExtra() : null,
       h('div.profile', ico('check'), h('span', h('b', 'Profilo: '), C.profileSummary()),
